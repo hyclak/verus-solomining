@@ -4,12 +4,12 @@ document.addEventListener("DOMContentLoaded", function(){ blocks(done); poolHash
 // Mirrors lib/stratum/util.js's getReadableHashRateString - kept separate
 // since that module isn't loaded client-side.
 function readableHashrate(hashrate) {
-    var i = -1;
-    var units = [' KSol/s', ' MSol/s', ' GSol/s', ' TSol/s', ' PSol/s'];
-    do {
-        hashrate = hashrate / 1024;
+    var units = [' H/s', ' KH/s', ' MH/s', ' GH/s', ' TH/s', ' PH/s'];
+    var i = 0;
+    while (hashrate >= 1000 && i < units.length - 1) {
+        hashrate = hashrate / 1000;
         i++;
-    } while (hashrate > 1024);
+    }
     return hashrate.toFixed(2) + units[i];
 }
 
