@@ -109,6 +109,24 @@ Fixes made in this fork to get VRSC working, for anyone adapting this to another
   cryptocondition payout (it's been `0` in testing so far), so still worth a first look if
   `submitblock` ever starts failing.
 
+* **VerusHash share and block checks (VerusHash 2.3 / Verus v1.3)**: `jobManager.js` scored
+  every share with `sha256d`, upstream's Equihash/Komodo block hash. For Verus that number
+  has nothing to do with the miner's work, so real shares were rejected as low difficulty and
+  a real block would almost never have been submitted. Shares are now hashed with
+  `verushash-node`'s `hash2b2`, which picks VerusHash 2.2 or 2.3 from the solution version
+  (2.3 from version 9, mandatory since 2026-12-04 19:00 UTC). It needs `libsodium` headers
+  and a C++ toolchain to build.
+* **PBaaS solutions (solution version 7+)**: the template's `solution` holds a hash of the
+  header the daemon built, and VerusHash rejects a block whose header doesn't match it. So
+  the job now carries the template's solution as the 9th `mining.notify` field (miners take
+  the solution version and pre-header data from it), the header uses the daemon's `nonce`,
+  and the coinbase is the daemon's `coinbasetxn` byte for byte instead of a rebuilt one.
+  Shares must keep the template's solution version and carry the miner's extranonce1 in the
+  solution tail, and duplicates are detected by solution.
+  Checked against the chain: `hash2b2` reproduces the hashes of recent version-9 blocks, a
+  block built by the bridge passes `getblocktemplate` proposal mode up to proof of work, and a
+  Primo ARM Miner v1.1.1 test run had every share accepted at the port difficulty.
+
 Differences between this and Z-NOMP
 ------------
 * This is meant for solo mining.

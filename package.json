@@ -56,6 +56,7 @@
     "express-dot-engine": "1.0.8",
     "merkle-bitcoin": "^1.0.2",
     "promise": "^8.0.1",
+    "verushash": "github:VerusCoin/verushash-node#93d6775bd28b4bc9ff2008925344b7fc96da97df",
     "express-rate-limit": "^8.0.0"
   },
   "engines": {
