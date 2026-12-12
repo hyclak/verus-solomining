@@ -31,14 +31,14 @@ int main(int argc, char **argv) {
         printf("Block notify\n usage: <host:port> <coin> <block>\n");
         exit(1);
     }
-    strncpy(host, argv[1], sizeof(host) - 1);
+    strncpy(host, argv[1], sizeof(host) - 1); // DevSkim: ignore DS111237 - NUL-terminated on the next line
     host[sizeof(host) - 1] = '\0';
     p = host;
     if ((arg = strchr(p,':')) ) {
         *arg = '\0';
         errno = 0; // reset errno
         port = strtol(++arg, &errptr, 10);
-        if ((errno != 0) || (errptr == arg) ) { fprintf(stderr, "port number fail [%s]\n", errptr); exit(1); }
+        if ((errno != 0) || (errptr == arg) ) { fprintf(stderr, "port number fail [%s]\n", errptr); exit(1); } // DevSkim: ignore DS154189 - constant format string
     }
     snprintf(sendline, sizeof(sendline) - 1, "{\"command\":\"blocknotify\",\"params\":[\"%s\",\"%s\"]}\n", argv[2], argv[3]);
     sockfd = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
