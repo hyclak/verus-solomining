@@ -20,33 +20,38 @@ Example usage in daemon coin.conf using default NOMP CLI port of 17117
 */
 
 int main(int argc, char **argv) {
-    int sockfd,n;
-    struct sockaddr_in servaddr, cliaddr;
+    int sockfd;
+    struct sockaddr_in servaddr;
     char sendline[1000];
-    char recvline[1000];
     char host[200];
     char *p, *arg, *errptr;
-    int port;
-    if (argc < 3) {
+    int port = 17117;
+    if (argc < 4) {
         // print help
         printf("Block notify\n usage: <host:port> <coin> <block>\n");
         exit(1);
     }
-    strncpy(host, argv[1], (sizeof(host)-1));
+    strncpy(host, argv[1], sizeof(host) - 1); // DevSkim: ignore DS111237 - NUL-terminated on the next line
+    host[sizeof(host) - 1] = '\0';
     p = host;
     if ((arg = strchr(p,':')) ) {
         *arg = '\0';
         errno = 0; // reset errno
         port = strtol(++arg, &errptr, 10);
-        if ((errno != 0) || (errptr == arg) ) { fprintf(stderr, "port number fail [%s]\n", errptr); }
+        if ((errno != 0) || (errptr == arg) ) { fprintf(stderr, "port number fail [%s]\n", errptr); exit(1); } // DevSkim: ignore DS154189 - constant format string
     }
     snprintf(sendline, sizeof(sendline) - 1, "{\"command\":\"blocknotify\",\"params\":[\"%s\",\"%s\"]}\n", argv[2], argv[3]);
     sockfd = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    if (sockfd == -1) { perror("socket"); exit(1); }
     bzero(&servaddr, sizeof(servaddr));
     servaddr.sin_family = AF_INET;
     servaddr.sin_addr.s_addr = inet_addr(host);
     servaddr.sin_port = htons(port);
-    connect(sockfd, (struct sockaddr *)&servaddr, sizeof(servaddr));
+    if (connect(sockfd, (struct sockaddr *)&servaddr, sizeof(servaddr)) == -1) {
+        perror("connect");
+        close(sockfd);
+        exit(1);
+    }
     int result = send(sockfd, sendline, strlen(sendline), 0);
     close(sockfd);
 
