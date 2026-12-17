@@ -6,25 +6,31 @@ changed and why. Upstream's own coins (KMD, PIRATE, TOKEL, VPRM) are untouched a
 here — this fork's focus is VRSC.
 ![](./Screenshot.png)
 ## The solo miner's solo pool
-The objective is a "light-weight" pool that does what needs to be done.  
-We're no longer calling this a "poxy" as that term was meant to bridge getwork and stratum and no client even has getwork anymore.  
+The objective is a "lightweight" pool that does what needs to be done.  
+We're no longer calling this a "proxy", as that term was meant to bridge getwork and stratum and no client even has getwork anymore.  
 This pool will **not** work for MCL (due to alternating blocks using CCs), to come later.  
 
 ## When all else fails: RTFM!
 
 Requirements
 ------------
-* node v21.4+ (installs by following "Install" below)
-* coin daemon
+* Node.js 21.4 or later, with npm (`package.json` `engines`). Node 21 is end-of-life, so use a
+  supported LTS release; this fork is tested on Node.js 22. Node 22 and 24 are both still in
+  maintenance LTS.
+* A C++ toolchain, `make`, Python 3 and the `libsodium` headers, to build the native modules
+  (`verushash`, `bignum`)
+* git
+* A running coin daemon (`verusd` for VRSC) with RPC enabled
 
-Install (Ubuntu)
+Install (Ubuntu/Debian)
 -------------
-Yes, this is "a lot" for beginners to understand; however, solo mining isn't meant to be easy. Copy/paste into terminal:
+Yes, this is "a lot" for beginners to understand; however, solo mining isn't meant to be easy. Copy/paste into terminal.
+This installs Node.js from [NodeSource](https://github.com/nodesource/distributions):
 
 ```shell
-NODE_MAJOR=21
+NODE_MAJOR=22
 sudo apt-get update
-sudo apt-get install -y ca-certificates curl gnupg build-essential libsodium-dev
+sudo apt-get install -y ca-certificates curl gnupg git python3 build-essential libsodium-dev
 
 sudo mkdir -p /etc/apt/keyrings
 curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | sudo gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg
@@ -40,11 +46,30 @@ cd verus-solomining
 npm install
 ```
 
+Install (Fedora)
+-------------
+Fedora packages Node.js itself, so no extra repository is needed. On Fedora 44, `nodejs` is Node.js 22
+(tested); `nodejs24` is also packaged if you want to try a newer release. Check the version before building:
+
+```shell
+sudo dnf install -y git gcc-c++ make python3 libsodium-devel nodejs npm
+node --version    # must be v21.4 or later
+
+git clone https://github.com/hyclak/verus-solomining
+cd verus-solomining
+npm install
+```
+
+Leave npm itself to dnf: `sudo npm install npm -g` would overwrite the Fedora package's files.
+If the stratum port has to be reachable from other machines, open it in firewalld, for example
+`sudo firewall-cmd --permanent --add-port=<port>/tcp && sudo firewall-cmd --reload`, using the
+port from your config.
+
 Configure
 -------------
 Go to config.json (or VRSC_config.json — see "Run" below) and change it to your setup.
 
-Recomended diffs:
+Recommended diffs:
 -------------
 GPU: 300  
 Minis: 3000  
@@ -67,7 +92,7 @@ Update (normally)
 git pull
 ```
 
-Update (including any module changes )
+Update (including any module changes)
 -------------
 ```bash
 git pull
@@ -139,7 +164,7 @@ Notes and known issues:
 ------------
 * (N) VarDiff only waits 1/2 of `retargetTime` when miners first enter the pool in order to establish an initial stats set.
 
-* (N) If the code looks like it has 9 styles of writing, that because it does. It was a long journey from NOMP to here with
+* (N) If the code looks like it has 9 styles of writing, that's because it does. It was a long journey from NOMP to here with
 many hands in the jar and no "standard" of style. Over time, the base has become the spaghetti that NOMP was written to
 avoid, and over time that will be changed.
 
@@ -151,7 +176,7 @@ can be checked at your discretion, and may or may not be localized at some futur
 License
 -------
 Released under the GNU General Public License 3
-http://www.gnu.org/licenses/gpl-3.0.html
+https://www.gnu.org/licenses/gpl-3.0.html
 
-_Forked from [aayanl/equihash-solomining](https://github.com/aayanl/equihash-solomining) which is licensed under GNU GPL v2 and now directs to WaveringAna_
-[Original docs](https://rocketchat.zdeveloper.org/wiki:z-nomp_install)
+_Forked from [aayanl/equihash-solomining](https://github.com/aayanl/equihash-solomining), which is licensed under GNU GPL v2 and now redirects to [WaveringAna/equihash-solomining](https://github.com/WaveringAna/equihash-solomining)._
+The original Z-NOMP install docs link is dead; see the [Z-NOMP repository](https://github.com/z-classic/z-nomp).
