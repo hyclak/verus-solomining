@@ -96,9 +96,10 @@ Update (including any module changes)
 -------------
 ```bash
 git pull
-rm -rf node_modules
-npm install
+npm ci
 ```
+`npm ci` replaces `node_modules` with exactly the versions in `package-lock.json`. To move to
+newer dependencies, update the lock file (`npm update`) and commit it.
 
 Verus (VRSC) notes
 ------------
