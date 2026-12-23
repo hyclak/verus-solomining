@@ -147,7 +147,6 @@ function blocks(cback)
 
         function createBlocksChart(data, cback) {
             var array = [];
-            var svgwidth = 1000;
             var width = 360;
             var height = 360;
             var radius = Math.min(width, height) / 2;
@@ -160,13 +159,13 @@ function blocks(cback)
                 array.push(obj);
             });
 
-            var legendRectSize = 18;
-            var legendSpacing = 5;
+            var container = d3.select('#piechart');
 
-            var svg = d3.select('#piechart')
+            // The viewBox lets the pie shrink to fit narrow screens.
+            var svg = container
                       .append('svg')
-                      .attr('width', svgwidth)
-                      .attr('height', height)
+                      .attr('class', 'pie')
+                      .attr('viewBox', '0 0 ' + width + ' ' + height)
                       .append('g')
                       .attr('transform', 'translate(' + (width / 2) + ',' + (height / 2) + ')');
 
@@ -183,29 +182,22 @@ function blocks(cback)
                        .attr('d', arc)
             .attr('fill', function(d, i) { return color(d.data.label); });
 
-            var legend = svg.selectAll('.legend')
-                         .data(color.domain())
-                         .enter()
-                         .append('g')
+            // HTML rather than SVG, so it grows with the number of finders and wraps
+            // below the pie when there's no room beside it, instead of being clipped.
+            var legend = container
+                         .append('ul')
                          .attr('class', 'legend')
-            .attr('transform', function(d, i) {
-                var height = legendRectSize + legendSpacing;
-                var offset = height * color.domain().length / 2;
-                var horz = 12 * legendRectSize;
-                var vert = i * height;
-                return 'translate(' + horz + ',' + vert + ')';
-            });
+                         .selectAll('li')
+                         .data(array)
+                         .enter()
+                         .append('li');
 
-            legend.append('rect')
-            .attr('width', legendRectSize)
-            .attr('height', legendRectSize)
-            .style('fill', color)
-            .style('stroke', color);
+            legend.append('span')
+            .attr('class', 'swatch')
+            .style('background-color', function(d) { return color(d.label); });
 
-            legend.append('text')
-            .attr('x', legendRectSize + legendSpacing)
-            .attr('y', legendRectSize - legendSpacing)
-            .text(function(d, i) { return array[i].label; });
+            legend.append('span')
+            .text(function(d) { return d.label; });
 
             cback(null, "createBlocksChart(" + data + ")")
         }
