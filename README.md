@@ -153,6 +153,16 @@ Fixes made in this fork to get VRSC working, for anyone adapting this to another
   block built by the bridge passes `getblocktemplate` proposal mode up to proof of work, and a
   Primo ARM Miner v1.1.1 test run had every share accepted at the port difficulty.
 
+* **Merge mining (`"mergeMining": true`)**: each PBaaS chain's own daemon, started with `-gen=1
+  -genproclimit=1`, offers its blocks to the VRSC daemon, which puts them in the template it
+  gives the bridge. A hash that meets a side chain's target but not VRSC's is sent with
+  `submitmergedblock`, and `verusd` passes it on. VRSC blocks go through `submitmergedblock`
+  too, because `submitblock` never passes a win on to the side chains. If that call fails,
+  isn't clearly accepted or takes over 5 seconds, the block is sent with `submitblock` as
+  before, so a merge mining problem can't cost a VRSC block. The bridge only logs that a side
+  chain win was queued. `verusd` prints whether the side chain accepted it (`Successfully
+  submitted block to vDEX chain`).
+
 Differences between this and Z-NOMP
 ------------
 * This is meant for solo mining.

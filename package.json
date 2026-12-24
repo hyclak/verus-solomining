@@ -65,6 +65,7 @@
   "scripts": {
     "preinstall": "npm config set fund false --location=global",
     "startinstall": "npm install --save-prod --save-bundle --no-optional --omit=optional && node init.js \"$1\"",
+    "test": "node --test --test-force-exit",
     "start": "node --trace-deprecation init.js \"$1\""
   }
 }
