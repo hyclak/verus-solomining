@@ -14,6 +14,7 @@
 |jobRebroadcastTimeout|50|how many seconds apart to ask daemon for newest tx info and give miners new work|
 |connectionTimeout|6000000|how many ms to allow a miner to go without sending something back before disconnecting them|
 |emitInvalidBlockHashes|false|`Boolean`: doesn't do anything in solo but I'm too lazy to finish stripping it out of the code|
+|mergeMining|false|*(optional)* `Boolean`: also submit blocks for the chains `verusd` is merge mining with this one. Verus only, and `minDiffAdjust` has to be *true*|
 |address|RESWsMfWFvPGGUPGfGgXPgGKWeqVaAtUfy|Your address **for the coin you're mining**|
 |pubkey|02592809a25cd27cca40ea6ccb04a40a79b3108d3991761412f12db9773f336078|the pubkey for your address **for the coin you're mining**|
 |ports:|||
